@@ -155,6 +155,26 @@ function onAuthStateReady(fn){ authStateListeners.push(fn); }
    ======================================================================= */
 var activityLogs = [];
 
+// Timestamps are supposed to always come back from the backend as
+// "yyyy-MM-dd HH:mm:ss" in the script's own timezone (see
+// Utilities.formatDate in ActivityLog.gs). But if a row's Timestamp cell
+// is ever read before that formatting is applied — the same class of
+// timezone/read-order quirk normalizeDateKey_() in calendar.js already
+// guards against for "Event Date" — Sheets can hand back a raw Date
+// (JSON.stringify'd into a full ISO string) or, in rarer cases, a bare
+// epoch number. A freshly-saved row is the one most likely to hit this,
+// since it's the one row that hasn't round-tripped through the sheet's
+// existing formatting yet. This turns any of those shapes into a real
+// millisecond value instead of dropping/misplacing the row.
+function activityTimestampMs_(ts){
+  if(ts === null || ts === undefined || ts === '') return 0;
+  var m = String(ts).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+  if(m) return new Date(m[1], m[2]-1, m[3], m[4], m[5], m[6]).getTime();
+  if(typeof ts === 'number' || /^\d+$/.test(String(ts).trim())) return Number(ts);
+  var parsed = Date.parse(ts);
+  return isNaN(parsed) ? 0 : parsed;
+}
+
 // Timestamps come back from the backend as "yyyy-MM-dd HH:mm:ss" in the
 // script's own timezone (see Utilities.formatDate in ActivityLog.gs), so
 // this parses it as local wall-clock time, not UTC.
@@ -203,8 +223,13 @@ async function loadActivityLog(){
     // The backend already returns newest-first; sort again defensively
     // in case Sheets ever hands a row's Timestamp back as a raw Date
     // instead of the "yyyy-MM-dd HH:mm:ss" string it was written as.
+    // Compares actual time values (via activityTimestampMs_) rather than
+    // raw strings — a plain string compare silently sorts a differently-
+    // shaped Timestamp (e.g. an unformatted epoch/ISO value) to the
+    // bottom of the list, past the slice(0,10) below, which is exactly
+    // how a just-saved row can end up "saved but not showing."
     activityLogs = (result.data || []).slice().sort(function(a, b){
-      return String(b.Timestamp).localeCompare(String(a.Timestamp));
+      return activityTimestampMs_(b.Timestamp) - activityTimestampMs_(a.Timestamp);
     });
     renderActivityLog();
   } catch (err) {

@@ -284,8 +284,8 @@ footer.site-footer{background:var(--green-900); color:rgba(255,255,255,.8); padd
 .cal-nav{display:flex; align-items:center; gap:6px;}
 .cal-nav button{width:32px; height:32px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--green-700); font-size:14px; font-weight:700;}
 .cal-nav button:hover{background:var(--green-50); border-color:var(--green-500);}
-.cal-today-btn{font-size:12px; font-weight:600; padding:7px 12px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink-soft);}
-.cal-today-btn:hover{color:var(--green-700); border-color:var(--green-500);}
+.cal-nav button.cal-today-btn{width:auto; height:auto; white-space:nowrap; font-size:12px; font-weight:600; padding:7px 12px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink-soft);}
+.cal-nav button.cal-today-btn:hover{color:var(--green-700); border-color:var(--green-500);}
 .calendar-grid{display:grid; grid-template-columns:repeat(7,1fr);}
 .cal-weekday{font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); text-align:center; padding:8px 4px; border-bottom:1px solid var(--line); background:var(--green-50);}
 .cal-day{min-height:88px; min-width:0; overflow:hidden; border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:6px; display:flex; flex-direction:column; gap:3px; cursor:pointer; transition:background .1s;}
@@ -402,7 +402,6 @@ footer.site-footer{background:var(--green-900); color:rgba(255,255,255,.8); padd
 .row-actions-right{display:flex; gap:8px; margin-left:auto;}
 
 .opacity-muted{opacity:.6;}
-.grid-admin-2col{align-items:start; grid-template-columns:1.5fr 1fr;}
 .mt-8{margin-top:8px;}
 
 .footer-text{font-size:12.5px; line-height:1.6; max-width:320px; color:rgba(255,255,255,.65);}

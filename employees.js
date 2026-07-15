@@ -24,24 +24,45 @@ function initials(name){
   return name.split(' ').filter(Boolean).slice(0,2).map(function(p){ return p[0].toUpperCase(); }).join('');
 }
 
+// Pulls a bare Google Drive file ID out of whatever got saved in the
+// photo column — a raw ID, or any of Drive's URL shapes
+// (.../file/d/ID/view, .../open?id=ID, .../uc?id=ID, .../thumbnail?id=ID).
+// Needed because a "view" URL (the one Drive's share dialog normally
+// hands you) is an HTML page, not raw image bytes — passing it straight
+// to <img src="..."> fails even when the file's sharing is set correctly.
+function extractDriveId_(raw){
+  if(!raw) return '';
+  var m = raw.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if(m) return m[1];
+  if(/^[a-zA-Z0-9_-]{10,}$/.test(raw)) return raw; // already a bare file ID
+  return '';
+}
+
 // Builds a displayable image URL from whatever is stored in the photo
 // column. New uploads store just the Google Drive file ID (see
 // openEmployeeForm), which is turned into a Drive thumbnail URL here.
 // Records saved before the photo-upload feature existed may still have
 // a full URL stored directly (the old "Photo URL" text field) — those
-// are passed through unchanged so old data keeps working.
+// are passed through unchanged so old data keeps working, unless it's
+// a Drive link, in which case the real file ID is extracted so it
+// actually resolves to an image instead of an HTML viewer page.
 function photoUrl(photo){
   if(!photo) return '';
+  var driveId = extractDriveId_(photo);
+  if(driveId) return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(driveId) + '&sz=w200';
   if(/^https?:\/\//i.test(photo)) return photo;
-  return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(photo) + '&sz=w200';
+  return '';
 }
 
 // Avatar contents: the uploaded photo when one exists, otherwise the
 // employee's initials (the original fallback behavior, unchanged).
+// If the photo URL fails to load (e.g. a Drive file that isn't shared
+// as "Anyone with the link"), onerror swaps it back to initials instead
+// of leaving the browser's broken-image icon on screen.
 function avatarInner(e){
-  return e.photo
-    ? '<img src="'+photoUrl(e.photo)+'" alt="" style="width:100%; height:100%; border-radius:50%; object-fit:cover; display:block;">'
-    : initials(e.name);
+  if(!e.photo) return initials(e.name);
+  var fallback = initials(e.name).replace(/'/g, "\\'");
+  return '<img src="'+photoUrl(e.photo)+'" alt="" style="width:100%; height:100%; border-radius:50%; object-fit:cover; display:block;" onerror="this.replaceWith(document.createTextNode(\''+fallback+'\'))">';
 }
 
 var employees = [];

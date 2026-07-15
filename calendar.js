@@ -137,12 +137,9 @@ function renderCalendar(){
 
   grid.querySelectorAll('.cal-day').forEach(function(cellEl){
     cellEl.addEventListener('click', function(){
-      calSelectedKey = cellEl.dataset.key;
-      renderCalEventList();
+      openCalDayModal(cellEl.dataset.key);
     });
   });
-
-  renderCalEventList();
 }
 
 function friendlyDateLabel(key){
@@ -151,15 +148,15 @@ function friendlyDateLabel(key){
   return d.toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric', year:'numeric'});
 }
 
-function renderCalEventList(){
-  document.getElementById('calSelectedLabel').textContent = friendlyDateLabel(calSelectedKey);
-  var list = calEvents[calSelectedKey] || [];
-  var container = document.getElementById('calEventList');
+// Builds the same event-list markup that used to live in the static
+// side panel — unchanged, just returned as a string instead of being
+// written straight into a fixed container.
+function calEventListHtml(key){
+  var list = calEvents[key] || [];
   if(!list.length){
-    container.innerHTML = '<p style="font-size:12.5px; color:var(--ink-soft); margin:6px 0 0;">No events scheduled for this day.</p>';
-    return;
+    return '<p style="font-size:12.5px; color:var(--ink-soft); margin:6px 0 0;">No events scheduled for this day.</p>';
   }
-  container.innerHTML = list.map(function(ev){
+  return list.map(function(ev){
     return '<div class="cal-event-list-item">'
       + '<div style="display:flex; gap:8px;"><div class="cal-event-dot"></div>'
       + '<div><h5 style="margin:0 0 2px; font-size:13px;">'+escapeHtml(ev.name)+'</h5>'
@@ -169,15 +166,33 @@ function renderCalEventList(){
       + '<div class="cal-event-actions"><button data-edit="'+ev.id+'" title="Edit">✎</button><button data-del="'+ev.id+'" title="Delete">✕</button></div>'
       + '</div>';
   }).join('');
+}
 
-  container.querySelectorAll('[data-edit]').forEach(function(btn){
+// Opens a day's events as a popup (via the shared openModal() used
+// everywhere else in the app — see api.js) instead of writing into a
+// static side panel. hideFoot:true since this is just a read-only list
+// with its own Edit/Delete buttons, not a Save/Cancel form.
+function openCalDayModal(key){
+  calSelectedKey = key;
+  openModal(friendlyDateLabel(key), calEventListHtml(key), null, { hideFoot: true });
+  wireCalEventListActions();
+}
+
+// Wires the Edit/Delete buttons inside the popup body. Reads from the
+// shared #modalBody (modalBody global from api.js) now that the list
+// lives inside the modal instead of a fixed #calEventList container.
+function wireCalEventListActions(){
+  modalBody.querySelectorAll('[data-edit]').forEach(function(btn){
     btn.addEventListener('click', function(){ openEventForm(calSelectedKey, btn.dataset.edit); });
   });
 
   // Soft-delete with a confirmation modal, plus a link through to a
   // separate permanent-remove confirmation — same two-step flow as
-  // wireEmployeeRows()'s remove button in employees.js.
-  container.querySelectorAll('[data-del]').forEach(function(btn){
+  // wireEmployeeRows()'s remove button in employees.js. Confirming
+  // swaps this popup's content for the confirmation in place (openModal
+  // reuses the same modal box), same behavior as everywhere else that
+  // opens a confirmation from inside an already-open modal.
+  modalBody.querySelectorAll('[data-del]').forEach(function(btn){
     btn.addEventListener('click', function(){
       var id = btn.dataset.del;
       var ev = (calEvents[calSelectedKey]||[]).find(function(x){ return x.id === id; });

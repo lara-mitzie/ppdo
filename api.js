@@ -26,10 +26,23 @@ const ADMIN_API_URL =
 
 async function apiRequest(action, method = "GET", data = null, apiUrl = ADMIN_API_URL) {
 
-    const url = `${apiUrl}?action=${action}`;
+    const isGet = method === "GET";
+
+    // Cache-busting for reads: the Apps Script /exec URL is identical on
+    // every call for a given action, so a plain fetch() can be served a
+    // stale response straight from the browser's HTTP cache instead of
+    // hitting the network. getActivityLogs is the read most exposed to
+    // this — it's the one endpoint re-fetched after *every* create/
+    // update/delete across the whole app (see logActivity() below) — so
+    // a save immediately followed by a re-fetch of the same URL is
+    // exactly the pattern that can return the pre-save snapshot. The
+    // timestamped query param plus cache:'no-store' guarantee every read
+    // actually goes to the network and gets the row that was just saved.
+    const url = `${apiUrl}?action=${action}` + (isGet ? `&_=${Date.now()}` : "");
 
     const options = {
-        method
+        method,
+        cache: "no-store"
     };
 
     if (method === "POST") {

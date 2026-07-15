@@ -581,7 +581,7 @@
         <div id="adminGate"></div>
         <div id="adminBody" class="role-hidden">
           <div class="grid g4">
-            <div class="card stat-card editable-stat" ><div class="stat-value"><span id="statPersonnel" contenteditable="true">lala</span></div><div class="stat-label">PPDO personnel on record</div></div>
+            <div class="card stat-card"><div class="stat-value"><span id="statPersonnel">0</span></div><div class="stat-label">PPDO personnel on record</div></div>
             <div class="card stat-card editable-stat"><div class="stat-value"><span id="statApprovals" contenteditable="true">9</span></div><div class="stat-label">Pending document approvals</div></div>
             <div class="card stat-card editable-stat"><div class="stat-value"><span id="statRequests" contenteditable="true">15</span></div><div class="stat-label">Open service requests</div></div>
             <div class="card stat-card editable-stat"><div class="stat-value"><span id="statUptime" contenteditable="true">99.2</span>%</div><div class="stat-label">Uptime, last 30 days <span class="opacity-muted">(manual figure — not live)</span></div></div>
@@ -590,23 +590,17 @@
           <div class="section-title-row"><h2>Office calendar</h2>
             <button class="btn btn-primary" id="btnNewEvent">+ Add Event</button>
           </div>
-          <div class="grid g2 grid-admin-2col">
-            <div class="card calendar-card">
-              <div class="calendar-toolbar">
-                <h3 id="calMonthLabel"></h3>
-                <div class="cal-nav">
-                  <button id="btnCalPrev" title="Previous month">‹</button>
-                  <button class="cal-today-btn" id="btnCalToday">Today</button>
-                  <button id="btnCalNext" title="Next month">›</button>
-                </div>
+          <div class="card calendar-card">
+            <div class="calendar-toolbar">
+              <h3 id="calMonthLabel"></h3>
+              <div class="cal-nav">
+                <button id="btnCalPrev" title="Previous month">‹</button>
+                <button class="cal-today-btn" id="btnCalToday">Today</button>
+                <button id="btnCalNext" title="Next month">›</button>
               </div>
-              <div class="calendar-grid" id="calWeekdays"></div>
-              <div class="calendar-grid" id="calGrid"></div>
             </div>
-            <div class="card">
-              <h3 id="calSelectedLabel">Events today</h3>
-              <div id="calEventList" class="mt-8"></div>
-            </div>
+            <div class="calendar-grid" id="calWeekdays"></div>
+            <div class="calendar-grid" id="calGrid"></div>
           </div>
 
           <div class="section-title-row"><h2>Employee status</h2>
@@ -636,17 +630,6 @@
             </div>
           </div>
 
-        <-- <div class="section-title-row"><h2>Printing &amp; photocopying fee schedule</h2></div>
-          <div class="card card-flush">
-            <table>
-              <thead><tr><th>Service</th><th>Unit</th><th>Fee</th></tr></thead>
-              <tbody>
-                <tr><td>Map printing (A1, colored)</td><td>per copy</td><td>₱250.00</td></tr>
-                <tr><td>Photocopy, short/long</td><td>per page</td><td>₱2.00</td></tr>
-                <tr><td>Shapefile release (with MOA)</td><td>per dataset</td><td>No charge</td></tr>
-              </tbody>
-            </table>
-          </div>
         </div>
       </section>
 
