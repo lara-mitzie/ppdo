@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PPDO tarlac — Provincial Planning &amp; Development Office</title>
+<link rel="icon" type="image/png" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
@@ -33,12 +34,7 @@
   <!-- ================= SIDEBAR ================= -->
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <svg class="seal" viewBox="0 0 48 48" fill="none">
-        <circle cx="24" cy="24" r="22" fill="#0E4A2B" stroke="#C8971E" stroke-width="2"/>
-        <circle cx="24" cy="24" r="16" fill="none" stroke="#F3F9F4" stroke-width="1"/>
-        <path d="M24 12 L30 24 L24 36 L18 24 Z" fill="#C8971E"/>
-        <text x="24" y="26" text-anchor="middle" font-family="Poppins" font-size="7" fill="#0E4A2B" font-weight="700">PPDO</text>
-      </svg>
+      <img class="seal" src="logo.png" alt="PPDO Tarlac logo">
       <div>
         <div class="brand-name">PPDO Tarlac</div>
         <div class="brand-sub">Planning &amp; Development</div>
@@ -84,13 +80,14 @@
                                  the existing data-target / data-go pattern
                                  so the shared go() function in script.js
                                  needs no changes to support them.
-         The original sections behind the removed links (sec-projects,
-         sec-sectors, sec-divisions, sec-reports) are left completely
-         intact below — they are still used by other parts of the page
-         (Dashboard quick actions, quick-access cards, footer links) and
-         by script.js on load, so removing them would break functionality
-         unrelated to this change. Only their sidebar entry points here
-         have been removed. -->
+         The original sections behind the other removed links (sec-sectors,
+         sec-divisions, sec-reports) are left completely intact below —
+         they are still used by other parts of the page (quick-access
+         cards, footer links) and by script.js on load, so removing them
+         would break functionality unrelated to this change. Only their
+         sidebar entry points here have been removed. (sec-projects and
+         its Quick Actions button, footer link, and topbar-search entry
+         point have been removed entirely — see dashboard.js.) -->
     <div class="nav-dropdown" id="navDivisions">
       <a class="nav-item nav-dropdown-toggle" id="navDivisionsToggle" data-action="toggle-divisions" role="button" tabindex="0" aria-expanded="false" aria-controls="navDivisionsSubmenu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
@@ -110,7 +107,6 @@
     <a class="nav-item" data-target="admin" id="navAdmin" data-go="admin">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/><path d="M9.5 12l2 2 3.5-4"/></svg>
       Administrative Services
-      <span class="nav-badge" id="adminBadge">Admin only</span>
     </a>
   </aside>
 
@@ -122,7 +118,7 @@
       </button>
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input type="text" placeholder="Search reports, projects…">
+        <input type="text" placeholder="Search news &amp; announcements…">
       </div>
      
       <div class="topbar-right">
@@ -140,10 +136,6 @@
             <h1>Good day!!!</h1>
             <p>Here's what's happening across Tarlac's planning and development programs today.</p>
           </div>
-          <button class="btn btn-primary" data-go="projects">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-            Quick Actions
-          </button>
         </div>
 
         <div class="grid g4">
@@ -177,15 +169,21 @@
           </div>
         </div>
 
-        <div class="section-title-row"><h2>Program performance</h2></div>
-        <div class="charts-row">
-          <div class="card">
-            <h3>Project completion by sector (2026)</h3>
-            <div class="chart-box"><canvas id="chartSectors"></canvas></div>
+        <div class="section-title-row"><h2>Mission &amp; Vision</h2></div>
+        <div class="charts-row mv-row">
+          <div class="card mv-card">
+            <div class="module-icon mv-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.9 6.3L22 9l-5 4.9L18.2 21 12 17.6 5.8 21 7 13.9 2 9l7.1-.7z"/></svg>
+            </div>
+            <h3>Our Mission</h3>
+            <p>To provide sound, participatory, and responsive planning and development services that guide Tarlac's municipalities and stakeholders toward balanced, sustainable, and inclusive growth.</p>
           </div>
-          <div class="card">
-            <h3>Project status distribution</h3>
-            <div class="chart-box"><canvas id="chartStatus"></canvas></div>
+          <div class="card mv-card">
+            <div class="module-icon mv-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/></svg>
+            </div>
+            <h3>Our Vision</h3>
+            <p>A competitive, peaceful, and progressive province sustained by equitable development among its people.</p>
           </div>
         </div>
 
@@ -223,10 +221,6 @@
           <div class="news-admin-buttons">
             <button class="btn btn-primary role-hidden" id="btnNewPost">
               + New Announcement
-            </button>
-
-            <button class="btn btn-outline role-hidden" id="btnEdit">
-              Update Announcement
             </button>
 
             <button class="btn btn-danger role-hidden" id="btnDelete">
@@ -285,28 +279,6 @@
           <div class="filters filters-flush"><input type="text" id="muniSearchInput" class="input-220" placeholder="Search municipality…"></div>
         </div>
         <div id="muniLists"></div>
-      </section>
-
-      <!-- ============ PROJECTS ============ -->
-      <section class="section" id="sec-projects">
-        <div class="page-head">
-          <div><h1>Project Monitoring</h1><p>Track provincial development projects from proposal to completion.</p></div>
-          <button class="btn btn-primary role-hidden" id="btnNewProject">+ Add Project</button>
-        </div>
-        <div class="filters" id="projectFilters">
-          <button class="chip active" data-status="All">All (128)</button>
-          <button class="chip" data-status="ongoing">Admin (64)</button>
-          <button class="chip" data-status="completed">PDIP (52)</button>
-          <button class="chip" data-status="planning">Research & GIS (6)</button>
-          <button class="chip" data-status="delayed">Monitoring (6)</button>
-           <button class="chip" data-status="dev">Development Planning (9)</button>
-        </div>
-        <div class="card card-flush">
-          <table>
-            <thead><tr><th>Project</th><th>Sector</th><th>Municipality</th><th>Budget</th><th>Progress</th><th>Status</th><th></th></tr></thead>
-            <tbody id="projTable"></tbody>
-          </table>
-        </div>
       </section>
 
       <!-- ============ SECTORS ============ -->
@@ -579,6 +551,10 @@
           <div><h1>Administrative Services</h1><p>Internal tools for personnel, records, and workflow management.</p></div>
         </div>
         <div id="adminGate"></div>
+        <div id="adminViewOnlyNote" class="access-note access-note-view" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          <div><strong>View only.</strong> You can browse personnel, records, and the office calendar, but only the Admin, Finance and Support account can add, edit, or delete entries here.</div>
+        </div>
         <div id="adminBody" class="role-hidden">
           <div class="grid g4">
             <div class="card stat-card"><div class="stat-value"><span id="statPersonnel">0</span></div><div class="stat-label">PPDO personnel on record</div></div>
@@ -588,7 +564,7 @@
           </div>
 
           <div class="section-title-row"><h2>Office calendar</h2>
-            <button class="btn btn-primary" id="btnNewEvent">+ Add Event</button>
+            <button class="btn btn-primary role-hidden" id="btnNewEvent">+ Add Event</button>
           </div>
           <div class="card calendar-card">
             <div class="calendar-toolbar">
@@ -604,17 +580,17 @@
           </div>
 
           <div class="section-title-row"><h2>Employee status</h2>
-            <button class="btn btn-primary" id="btnNewEmployee">+ Add Employee</button>
+            <button class="btn btn-primary role-hidden" id="btnNewEmployee">+ Add Employee</button>
           </div>
           <div class="card card-flush">
             <table>
-              <thead><tr><th>Employee</th><th>Division</th><th>Status</th><th>Position</th><th>Last updated</th><th></th></tr></thead>
+              <thead><tr><th>Employee</th><th>Division</th><th>Position</th><th>Status</th><th>Last updated</th><th></th></tr></thead>
               <tbody id="employeeTable"></tbody>
             </table>
           </div>
 
           <div class="section-title-row"><h2>Visitor log</h2>
-            <button class="btn btn-primary" id="btnNewVisitor">+ Log Visitor</button>
+            <button class="btn btn-primary role-hidden" id="btnNewVisitor">+ Log Visitor</button>
           </div>
           <div class="card card-flush">
             <table>
@@ -641,11 +617,11 @@
           <h5>PPDO Tarlac</h5>
           <p class="footer-text">Provincial Planning and Development Office, Capitol Site, Tarlac City, Tarlac.</p>
         </div>
-        <div><h5>Quick Links</h5><a data-go="charter">Citizen's Charter</a><a data-go="profiles">Profiles</a><a data-go="projects">Projects</a></div>
+        <div><h5>Quick Links</h5><a data-go="charter">Citizen's Charter</a><a data-go="profiles">Profiles</a></div>
         <div><h5>Resources</h5><a data-go="reports">Reports</a></div>
-        <div><h5>Contact</h5><a href="#">tarlac@Tarlac.gov.ph</a><a href="#">(038) 411-xxxx</a><a href="#">Capitol Bldg., Tarlac City</a></div>
+        <div><h5>Contact</h5><a href="#">ppdo@tarlac.gov.ph</a><a href="#">(045) 982-xxxx</a><a href="#">Capitol Bldg., Tarlac City</a></div>
       </div>
-      <div class="footer-bottom">© 2026 Provincial Government of Tarlac · PPDO. This is a UI/UX redesign concept, not the live production system.</div>
+      <div class="footer-bottom">© 2026 Provincial Government of Tarlac.</div>
     </footer>
   </div>
 </div>
@@ -668,7 +644,6 @@
 <script src="api.js"></script>
 <script src="dashboard.js"></script>
 <script src="employees.js"></script>
-<script src="projects.js"></script>
 <script src="calendar.js"></script>
 <script src="visitors.js"></script>
 <script src="news.js"></script>

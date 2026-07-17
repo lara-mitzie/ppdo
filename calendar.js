@@ -157,13 +157,16 @@ function calEventListHtml(key){
     return '<p style="font-size:12.5px; color:var(--ink-soft); margin:6px 0 0;">No events scheduled for this day.</p>';
   }
   return list.map(function(ev){
+    var actions = adminSignedIn
+      ? '<div class="cal-event-actions"><button data-edit="'+ev.id+'" title="Edit">✎</button><button data-del="'+ev.id+'" title="Delete">✕</button></div>'
+      : '';
     return '<div class="cal-event-list-item">'
       + '<div style="display:flex; gap:8px;"><div class="cal-event-dot"></div>'
       + '<div><h5 style="margin:0 0 2px; font-size:13px;">'+escapeHtml(ev.name)+'</h5>'
       + '<span style="font-size:11.5px; color:var(--ink-soft);">'+escapeHtml(ev.start)+' – '+escapeHtml(ev.end)+'</span>'
       + (ev.description ? '<p style="font-size:12px; color:var(--ink-soft); margin:4px 0 0;">'+escapeHtml(ev.description)+'</p>' : '')
       + '</div></div>'
-      + '<div class="cal-event-actions"><button data-edit="'+ev.id+'" title="Edit">✎</button><button data-del="'+ev.id+'" title="Delete">✕</button></div>'
+      + actions
       + '</div>';
   }).join('');
 }

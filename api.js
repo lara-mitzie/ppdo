@@ -3,7 +3,7 @@
    and top-level navigation/sidebar wiring used by every other module.
 
    Load this file FIRST — every other script (dashboard.js, employees.js,
-   projects.js, calendar.js, visitors.js, news.js) calls functions defined
+   calendar.js, visitors.js, news.js) calls functions defined
    here (escapeHtml, openModal/closeModal, go, normalize, pad2, dateKey,
    wireInlineEdit, nowLabel) at load time or in click handlers.
    ======================================================================= */

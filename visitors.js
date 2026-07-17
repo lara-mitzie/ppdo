@@ -18,13 +18,16 @@
 var visitors = [];
 
 function visitorRow(v){
+  var actions = adminSignedIn
+    ? '<button class="row-edit" data-vis-edit="'+v.id+'" title="Edit">✎</button><button class="row-remove" data-vis-remove="'+v.id+'" title="Remove">✕</button>'
+    : '<span style="color:var(--ink-soft); font-size:11.5px;">View only</span>';
   return '<tr data-id="'+v.id+'">'
     + '<td>'+escapeHtml(v.name)+'</td>'
     + '<td>'+escapeHtml(v.org)+'</td>'
     + '<td>'+escapeHtml(v.purpose)+'</td>'
     + '<td style="font-size:12.5px; color:var(--ink-soft);">'+escapeHtml(v.datetime)+'</td>'
     + '<td>'+escapeHtml(v.host)+'</td>'
-    + '<td><button class="row-edit" data-vis-edit="'+v.id+'" title="Edit">✎</button><button class="row-remove" data-vis-remove="'+v.id+'" title="Remove">✕</button></td>'
+    + '<td>'+actions+'</td>'
     + '</tr>';
 }
 

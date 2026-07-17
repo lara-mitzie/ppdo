@@ -477,12 +477,10 @@ function openNewsDetail(id){
   });
 }
 
-/* Wire the three admin toolbar buttons on the News page */
+/* Wire the admin toolbar buttons on the News page */
 (function(){
   var btnNewPost = document.getElementById('btnNewPost');
-  var btnEdit = document.getElementById('btnEdit');
   var btnDelete = document.getElementById('btnDelete');
   if(btnNewPost) btnNewPost.addEventListener('click', function(){ openNewsForm(null); });
-  if(btnEdit) btnEdit.addEventListener('click', openNewsEditPicker);
   if(btnDelete) btnDelete.addEventListener('click', openNewsDeletePicker);
 })();

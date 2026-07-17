@@ -49,7 +49,7 @@ button{font-family:inherit;cursor:pointer;}
 .sidebar::-webkit-scrollbar{width:6px;}
 .sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2); border-radius:4px;}
 .brand{display:flex; align-items:center; gap:10px; padding:6px 8px 18px; border-bottom:1px solid rgba(255,255,255,.12); margin-bottom:14px;}
-.seal{width:42px; height:42px; flex-shrink:0;}
+.seal{width:44px; height:44px; flex-shrink:0; object-fit:contain; background:#fff; border-radius:10px; padding:4px; box-shadow:0 1px 4px rgba(0,0,0,.3);}
 .brand-name{font-size:14.5px; font-weight:700; line-height:1.2;}
 .brand-sub{font-size:11px; color:rgba(255,255,255,.65); font-weight:500;}
 .nav-group-label{font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:rgba(255,255,255,.45); padding:16px 10px 6px; font-weight:600;}
@@ -61,7 +61,6 @@ button{font-family:inherit;cursor:pointer;}
 .nav-item:hover{background:rgba(255,255,255,.08); color:#fff;}
 .nav-item.active{background:var(--green-600); color:#fff; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);}
 .nav-item.locked{opacity:.4; cursor:not-allowed;}
-.nav-badge{margin-left:auto; background:var(--gold-600); color:#1B1300; font-size:10px; font-weight:700; padding:1px 6px; border-radius:20px;}
 
 /* ---------- NEW: "Divisions" collapsible sidebar dropdown ----------
    Added to support the sidebar Divisions menu (replaces the previous
@@ -205,6 +204,13 @@ tr:hover td{background:var(--green-50);}
 
 .charts-row{display:grid; grid-template-columns:1.3fr 1fr; gap:16px;}
 .chart-box{position:relative; height:230px;}
+.mv-row{grid-template-columns:1fr 1fr;}
+.mv-card{padding:28px;}
+.mv-icon{width:48px; height:48px; border-radius:12px; margin-bottom:14px;}
+.mv-icon svg{width:22px; height:22px;}
+.mv-card h3{font-size:16px; margin-bottom:10px; color:var(--green-900);}
+.mv-card p{font-size:13.5px; color:var(--ink-soft); line-height:1.65; margin:0;}
+@media (max-width:720px){ .mv-row{grid-template-columns:1fr;} }
 
 .timeline{border-left:2px solid var(--line); padding-left:16px; display:flex; flex-direction:column; gap:16px; margin-left:6px;}
 .timeline-item{position:relative;}
@@ -227,6 +233,7 @@ footer.site-footer{background:var(--green-900); color:rgba(255,255,255,.8); padd
 /* Access notice for role gating */
 .access-note{display:flex; gap:10px; align-items:flex-start; background:var(--gold-100); border:1px solid #EBD79A; color:#5A4300; padding:14px 16px; border-radius:12px; font-size:13px; margin-bottom:18px;}
 .access-note svg{width:18px; height:18px; flex-shrink:0; margin-top:1px;}
+.access-note-view{background:var(--green-50); border-color:var(--green-100); color:var(--green-900);}
 
 /* ---------- Modal (calendar / employee / visitor forms) ---------- */
 .modal-overlay{display:none; position:fixed; inset:0; background:rgba(14,26,20,.5); z-index:60; align-items:center; justify-content:center; padding:20px;}

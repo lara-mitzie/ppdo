@@ -5,7 +5,7 @@
    the Division Dashboards feature (each divisions live Google Sheet).
 
    Depends on api.js (escapeHtml, openModal/closeModal, go, normalize) —
-   load api.js first. news.js, employees.js, and projects.js read the
+   load api.js first. news.js and employees.js read the
    adminSignedIn/signedInSlug globals defined here, so this file loads
    right after api.js and before the feature-specific files.
    ======================================================================= */
@@ -90,29 +90,49 @@ function onAuthStateReady(fn){ authStateListeners.push(fn); }
     }, {saveLabel: 'Sign in'});
   }
 
-  function applyAdminUI(isAdmin){
-    adminSignedIn = isAdmin;
+  function applyAdminUI(isAdmin, canView){
+    adminSignedIn = isAdmin; // true only for the admin@ppdo.gov.ph account — this still controls edit/write access everywhere
+    var canViewAdmin = isAdmin || canView; // any signed-in division account (not just admin) can view Administrative Services
 
     var adminGate = document.getElementById('adminGate');
     var adminBody = document.getElementById('adminBody');
-    var badge = document.getElementById('adminBadge');
+    var viewOnlyNote = document.getElementById('adminViewOnlyNote');
 
-    ['btnNewPost','btnEdit','btnDelete','btnNewProject'].forEach(function(id){
+    // Buttons that create/change data anywhere on the site — admin
+    // (Admin, Finance and Support) only. Everyone else who's signed in
+    // can still see the Administrative Services page itself, just
+    // without these.
+    ['btnNewPost','btnDelete','btnNewEvent','btnNewEmployee','btnNewVisitor'].forEach(function(id){
       var el = document.getElementById(id);
       if(el) el.style.display = isAdmin ? 'inline-flex' : 'none';
     });
 
     if(adminGate){
-      adminGate.innerHTML = isAdmin ? '' : '<div class="access-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/></svg><div><strong>Admin sign-in required.</strong><br>Administrative Services (personnel records, approvals, and internal workflows) are restricted to the Admin, Finance and Support division account. Sign in from the topbar to continue.</div></div>';
+      adminGate.innerHTML = canViewAdmin ? '' : '<div class="access-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/></svg><div><strong>Sign-in required.</strong><br>Administrative Services (personnel records, approvals, and internal workflows) require a PPDO division account. Sign in from the topbar to continue.</div></div>';
     }
-    if(adminBody) adminBody.style.display = isAdmin ? 'block' : 'none';
-    if(badge) badge.textContent = isAdmin ? 'Admin' : 'Admin only';
+    if(adminBody) adminBody.style.display = canViewAdmin ? 'block' : 'none';
+    if(viewOnlyNote) viewOnlyNote.style.display = (canViewAdmin && !isAdmin) ? 'flex' : 'none';
+
+    // The three "editable" stat cards (Pending approvals, Open requests,
+    // Uptime) only actually accept edits from the admin account — for
+    // everyone else they're shown as plain read-only numbers, with the
+    // "tap to edit" hover hint switched off too.
+    ['statApprovals','statRequests','statUptime'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(!el) return;
+      el.setAttribute('contenteditable', isAdmin ? 'true' : 'false');
+      var card = el.closest('.editable-stat');
+      if(card) card.classList.toggle('editable-stat', isAdmin);
+    });
 
     if(typeof renderNews === 'function') renderNews();
+    if(typeof renderEmployees === 'function') renderEmployees();
+    if(typeof renderVisitors === 'function') renderVisitors();
+    if(typeof renderCalendar === 'function') renderCalendar();
 
-    // The "Recent activity" card only exists inside #adminBody, so only
-    // bother fetching it once that's actually visible.
-    if(isAdmin && typeof loadActivityLog === 'function') loadActivityLog();
+    // The "Recent activity" card is informational only, so any
+    // signed-in division account can see it, not just admin.
+    if(canViewAdmin && typeof loadActivityLog === 'function') loadActivityLog();
   }
 
   function handleAuthState(user){
@@ -120,7 +140,7 @@ function onAuthStateReady(fn){ authStateListeners.push(fn); }
     var previousEmail = signedInEmail;
     signedInSlug = mySlug;
     signedInEmail = user ? user.email : null;
-    applyAdminUI(mySlug === 'admin');
+    applyAdminUI(mySlug === 'admin', !!mySlug);
     renderAuthWidget(user, mySlug);
     authStateListeners.forEach(function(fn){ fn(user, mySlug); });
 
@@ -267,9 +287,9 @@ document.querySelectorAll('[data-ctab]').forEach(function(t){
 
 /* Municipalities */
 var districts = {
-  '1st District': ['Tagbilaran City','Alburquerque','Antequera','Baclayon','Balilihan','Calape','Catigbian','Corella','Cortes','Dauis','Loon','Maribojoc','Panglao','Sikatuna','Tubigon'],
-  '2nd District': ['Bien Unido','Buenavista','Clarin','Dagohoy','Danao','Getafe','Inabanga','Pres. Carlos P. Garcia','Sagbayan','San Isidro','San Miguel','Talibon','Trinidad','Ubay'],
-  '3rd District': ['Alicia','Anda','Batuan','Bilar','Candijay','Carmen','Dimiao','Duero','Garcia Hernandez','Guindulman','Jagna','Lila','Loay','Loboc','Mabini','Pilar','Sevilla','Sierra Bullones','Valencia']
+  '1st District': ['Anao','Camiling','Mayantoc','Moncada','Paniqui','Pura','Ramos','San Clemente','San Manuel','Santa Ignacia'],
+  '2nd District': ['Tarlac City','Gerona','San Jose','Victoria'],
+  '3rd District': ['Bamban','Capas','Concepcion','La Paz']
 };
 var html='';
 for(var d in districts){
@@ -295,22 +315,6 @@ document.getElementById('sectorGrid').innerHTML = sectors.map(function(s){
 /* ---------------- Charts ---------------- */
 Chart.defaults.font.family = "'Inter',sans-serif";
 Chart.defaults.color = '#4B5A53';
-
-new Chart(document.getElementById('chartSectors'), {
-  type:'bar',
-  data:{
-    labels:['Infra','Social','Economic','Environment','Dev. Admin'],
-    datasets:[{label:'Completed', data:[38,44,30,20,26], backgroundColor:'#145C34', borderRadius:6},
-              {label:'Ongoing', data:[52,30,26,18,14], backgroundColor:'#C8971E', borderRadius:6}]
-  },
-  options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom', labels:{boxWidth:10}}}, scales:{y:{beginAtZero:true, grid:{color:'#EEF3F0'}}, x:{grid:{display:false}}}}
-});
-
-new Chart(document.getElementById('chartStatus'), {
-  type:'doughnut',
-  data:{labels:['Ongoing','Completed','Planning','Delayed'], datasets:[{data:[64,52,6,6], backgroundColor:['#1C7A44','#0E4A2B','#C8971E','#B3352A']}]},
-  options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom', labels:{boxWidth:10}}}, cutout:'62%'}
-});
 
 new Chart(document.getElementById('chartPop'), {
   type:'line',
@@ -377,12 +381,9 @@ if(topbarSearchInput){
     var q = normalize(topbarSearchInput.value);
     if(!q) return;
 
-    var hitInProjects = projects.some(p => normalize(p.name).indexOf(q) !== -1 || normalize(p.sector).indexOf(q) !== -1 || normalize(p.muni).indexOf(q) !== -1);
     var hitInNews = newsData.some(n => normalize(n.title).indexOf(q) !== -1 || normalize(n.body).indexOf(q) !== -1);
 
-    if(hitInProjects){
-      go('projects', document.querySelector('[data-target="projects"]'));
-    } else if(hitInNews){
+    if(hitInNews){
       go('news', document.querySelector('[data-target="news"]'));
     } else {
       alert('No results found for "' + topbarSearchInput.value + '".');

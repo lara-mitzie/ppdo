@@ -71,13 +71,16 @@ var employeeSeq = 1;
 
 function empRow(e){
   var meta = statusMeta[e.status] || statusMeta['In Office'];
+  var actions = adminSignedIn
+    ? '<button class="row-edit" data-emp-edit="'+e.id+'" title="Edit">✎</button><button class="row-remove" data-emp-remove="'+e.id+'" title="Remove">✕</button>'
+    : '<span style="color:var(--ink-soft); font-size:11.5px;">View only</span>';
   return '<tr data-id="'+e.id+'">'
     + '<td><div class="emp-name-cell"><div class="emp-avatar" style="overflow:hidden;" data-emp-avatar="'+e.id+'">'+avatarInner(e)+'</div><span data-emp-name="'+e.id+'">'+escapeHtml(e.name)+'</span></div></td>'
     + '<td><span data-emp-division="'+e.id+'">'+escapeHtml(e.division)+'</span></td>'
-    + '<td><span class="status-badge '+meta.cls+'" data-emp-status="'+e.id+'">'+escapeHtml(e.status)+'</span></td>'
     + '<td data-emp-position="'+e.id+'">'+escapeHtml(e.position || '—')+'</td>'
+    + '<td><span class="status-badge '+meta.cls+'" data-emp-status="'+e.id+'">'+escapeHtml(e.status)+'</span></td>'
     + '<td style="font-size:12px; color:var(--ink-soft);" data-emp-updated="'+e.id+'">'+escapeHtml(e.updated)+'</td>'
-    + '<td><button class="row-edit" data-emp-edit="'+e.id+'" title="Edit">✎</button><button class="row-remove" data-emp-remove="'+e.id+'" title="Remove">✕</button></td>'
+    + '<td>'+actions+'</td>'
     + '</tr>';
 }
 
