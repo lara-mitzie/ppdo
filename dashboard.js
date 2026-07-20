@@ -205,12 +205,31 @@ function activityItemHtml(log){
 
 function renderActivityLog(){
   var container = document.getElementById('activityLogTimeline');
-  if(!container) return;
-  if(!activityLogs.length){
-    container.innerHTML = '<p style="font-size:12.5px; color:var(--ink-soft); margin:0;">No activity recorded yet.</p>';
-    return;
+  if(container){
+    if(!activityLogs.length){
+      container.innerHTML = '<p style="font-size:12.5px; color:var(--ink-soft); margin:0;">No activity recorded yet.</p>';
+    } else {
+      container.innerHTML = activityLogs.slice(0, 10).map(activityItemHtml).join('');
+    }
   }
-  container.innerHTML = activityLogs.slice(0, 10).map(activityItemHtml).join('');
+  updateActivityStat();
+}
+
+// Powers the "Actions logged, last 30 days" stat card — counts every
+// activityLogs row (not just the 10 shown in the timeline above) whose
+// Timestamp falls in the last 30 days, using the same
+// activityTimestampMs_ parsing the log's own sort relies on so a
+// differently-shaped Timestamp can't undercount this the way it could
+// silently drop a row from the timeline.
+function updateActivityStat(){
+  var statEl = document.getElementById('statRecentActivity');
+  if(!statEl) return;
+  var cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  var count = activityLogs.filter(function(log){
+    return activityTimestampMs_(log.Timestamp) >= cutoff;
+  }).length;
+  statEl.textContent = count;
+  flashStatCard(statEl);
 }
 
 async function loadActivityLog(){
@@ -611,40 +630,16 @@ if(topbarSearchInput){
   });
 }
 
-/* ---------------- Editable admin stat cards ---------------- */
-(function(){
-  var editableIds = ['statApprovals','statRequests','statUptime'];
-  editableIds.forEach(function(id){
-    var el = document.getElementById(id);
-    if(!el) return;
-    var lastGoodValue = el.textContent.trim();
-
-    el.addEventListener('keydown', function(e){
-      if(e.key === 'Enter'){ e.preventDefault(); el.blur(); }
-      if(e.key === 'Escape'){ el.textContent = lastGoodValue; el.blur(); }
-    });
-
-    el.addEventListener('blur', function(){
-      var raw = el.textContent.trim();
-      var cleaned = raw.replace(/[^\d.]/g, '');
-      if(cleaned === '' || isNaN(Number(cleaned))){
-        el.textContent = lastGoodValue;
-        return;
-      }
-      var num = Number(cleaned);
-      var display = (cleaned.indexOf('.') !== -1) ? num.toString() : String(Math.round(num));
-      el.textContent = display;
-      lastGoodValue = display;
-
-      var card = el.closest('.stat-card');
-      if(card){
-        card.classList.remove('stat-saved-flash');
-        void card.offsetWidth;
-        card.classList.add('stat-saved-flash');
-      }
-    });
-  });
-})();
+/* ---------------- Admin stat cards ----------------
+   All four cards on Administrative Services are now backed by real data
+   instead of hand-typed numbers:
+     - #statPersonnel        -> updatePersonnelStat() in employees.js
+     - #statVisitors         -> updateVisitorsStat() in visitors.js
+     - #statUpcomingEvents   -> updateUpcomingEventsStat() in calendar.js
+     - #statRecentActivity   -> updateActivityStat() just below, driven
+       by the same activityLogs array the "Recent activity" timeline uses
+   Each one re-renders (and re-flashes via flashStatCard()) every time its
+   underlying data reloads, so there's nothing left to manually edit. */
 
 /* =======================================================================
    Division Dashboards — live pull from each division's Google Sheet,

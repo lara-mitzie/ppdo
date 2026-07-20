@@ -327,20 +327,7 @@ footer.site-footer{background:var(--green-900); color:rgba(255,255,255,.8); padd
 .row-remove{width:26px; height:26px; border-radius:7px; border:1px solid var(--line); background:#fff; font-size:13px; color:var(--ink-soft);}
 .row-remove:hover{border-color:var(--danger); color:var(--danger);}
 
-/* ---------- Editable stat cards ---------- */
-.editable-stat{position:relative;}
-.editable-stat::after{
-  content:'✎ tap to edit'; position:absolute; top:14px; right:16px; font-size:10px; font-weight:600;
-  color:var(--ink-soft); opacity:0; transition:opacity .15s; pointer-events:none;
-}
-.editable-stat:hover::after{opacity:.55;}
-.editable-stat .stat-value span[contenteditable]{
-  outline:none; border-radius:6px; padding:0 2px; margin:0 -2px;
-}
-.editable-stat .stat-value span[contenteditable]:hover{background:var(--green-50);}
-.editable-stat .stat-value span[contenteditable]:focus{
-  background:var(--green-100); box-shadow:0 0 0 2px var(--green-500);
-}
+/* ---------- Stat card "just saved/synced" flash ---------- */
 .stat-saved-flash{animation:statSaved .8s ease;}
 @keyframes statSaved{
   0%{background:var(--green-100);}

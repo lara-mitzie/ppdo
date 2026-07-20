@@ -79,6 +79,19 @@ function renderVisitors(){
     ? visitors.map(visitorRow).join('')
     : '<tr><td colspan="6" style="text-align:center; color:var(--ink-soft);">No visitors logged yet.</td></tr>';
   wireVisitorRows();
+  updateVisitorsStat();
+}
+
+// Powers the "Visitors logged" stat card on Administrative Services —
+// a running total, same treatment as #statPersonnel in employees.js.
+// Visitor date/time is a free-text field (see fVisDatetime above), not a
+// reliable machine-parseable date, so this deliberately counts all
+// active visitor records rather than trying to filter to "this month".
+function updateVisitorsStat(){
+  var statEl = document.getElementById('statVisitors');
+  if(!statEl) return;
+  statEl.textContent = visitors.length;
+  flashStatCard(statEl);
 }
 
 // The table is read-only: name, organization, purpose, date/time, and

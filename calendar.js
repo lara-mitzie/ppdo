@@ -96,6 +96,25 @@ function renderCalWeekdayHeader(){
   }).join('');
 }
 
+// Powers the "Upcoming events" stat card on Administrative Services.
+// Counts events dated today or later across the whole calEvents map —
+// deliberately independent of calViewYear/calViewMonth so the number
+// doesn't change just because the admin clicked Prev/Next on the grid.
+// String comparison is safe here since every key is a zero-padded
+// "yyyy-mm-dd" (see normalizeDateKey_ above), which sorts the same as
+// the dates it represents.
+function updateUpcomingEventsStat(){
+  var statEl = document.getElementById('statUpcomingEvents');
+  if(!statEl) return;
+  var todayKey = dateKey(calToday.getFullYear(), calToday.getMonth(), calToday.getDate());
+  var count = 0;
+  Object.keys(calEvents).forEach(function(key){
+    if(key >= todayKey) count += calEvents[key].length;
+  });
+  statEl.textContent = count;
+  flashStatCard(statEl);
+}
+
 function renderCalendar(){
   document.getElementById('calMonthLabel').textContent = monthNames[calViewMonth] + ' ' + calViewYear;
   var grid = document.getElementById('calGrid');
@@ -140,6 +159,8 @@ function renderCalendar(){
       openCalDayModal(cellEl.dataset.key);
     });
   });
+
+  updateUpcomingEventsStat();
 }
 
 function friendlyDateLabel(key){
