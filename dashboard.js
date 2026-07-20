@@ -5,7 +5,7 @@
    the Division Dashboards feature (each divisions live Google Sheet).
 
    Depends on api.js (escapeHtml, openModal/closeModal, go, normalize) —
-   load api.js first. news.js and employees.js read the
+   load api.js first. news.js, employees.js, and projects.js read the
    adminSignedIn/signedInSlug globals defined here, so this file loads
    right after api.js and before the feature-specific files.
    ======================================================================= */
@@ -90,49 +90,29 @@ function onAuthStateReady(fn){ authStateListeners.push(fn); }
     }, {saveLabel: 'Sign in'});
   }
 
-  function applyAdminUI(isAdmin, canView){
-    adminSignedIn = isAdmin; // true only for the admin@ppdo.gov.ph account — this still controls edit/write access everywhere
-    var canViewAdmin = isAdmin || canView; // any signed-in division account (not just admin) can view Administrative Services
+  function applyAdminUI(isAdmin){
+    adminSignedIn = isAdmin;
 
     var adminGate = document.getElementById('adminGate');
     var adminBody = document.getElementById('adminBody');
-    var viewOnlyNote = document.getElementById('adminViewOnlyNote');
+    var badge = document.getElementById('adminBadge');
 
-    // Buttons that create/change data anywhere on the site — admin
-    // (Admin, Finance and Support) only. Everyone else who's signed in
-    // can still see the Administrative Services page itself, just
-    // without these.
-    ['btnNewPost','btnDelete','btnNewEvent','btnNewEmployee','btnNewVisitor'].forEach(function(id){
+    ['btnNewPost','btnEdit','btnDelete','btnNewProject'].forEach(function(id){
       var el = document.getElementById(id);
       if(el) el.style.display = isAdmin ? 'inline-flex' : 'none';
     });
 
     if(adminGate){
-      adminGate.innerHTML = canViewAdmin ? '' : '<div class="access-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/></svg><div><strong>Sign-in required.</strong><br>Administrative Services (personnel records, approvals, and internal workflows) require a PPDO division account. Sign in from the topbar to continue.</div></div>';
+      adminGate.innerHTML = isAdmin ? '' : '<div class="access-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/></svg><div><strong>Admin sign-in required.</strong><br>Administrative Services (personnel records, approvals, and internal workflows) are restricted to the Admin, Finance and Support division account. Sign in from the topbar to continue.</div></div>';
     }
-    if(adminBody) adminBody.style.display = canViewAdmin ? 'block' : 'none';
-    if(viewOnlyNote) viewOnlyNote.style.display = (canViewAdmin && !isAdmin) ? 'flex' : 'none';
-
-    // The three "editable" stat cards (Pending approvals, Open requests,
-    // Uptime) only actually accept edits from the admin account — for
-    // everyone else they're shown as plain read-only numbers, with the
-    // "tap to edit" hover hint switched off too.
-    ['statApprovals','statRequests','statUptime'].forEach(function(id){
-      var el = document.getElementById(id);
-      if(!el) return;
-      el.setAttribute('contenteditable', isAdmin ? 'true' : 'false');
-      var card = el.closest('.editable-stat');
-      if(card) card.classList.toggle('editable-stat', isAdmin);
-    });
+    if(adminBody) adminBody.style.display = isAdmin ? 'block' : 'none';
+    if(badge) badge.textContent = isAdmin ? 'Admin' : 'Admin only';
 
     if(typeof renderNews === 'function') renderNews();
-    if(typeof renderEmployees === 'function') renderEmployees();
-    if(typeof renderVisitors === 'function') renderVisitors();
-    if(typeof renderCalendar === 'function') renderCalendar();
 
-    // The "Recent activity" card is informational only, so any
-    // signed-in division account can see it, not just admin.
-    if(canViewAdmin && typeof loadActivityLog === 'function') loadActivityLog();
+    // The "Recent activity" card only exists inside #adminBody, so only
+    // bother fetching it once that's actually visible.
+    if(isAdmin && typeof loadActivityLog === 'function') loadActivityLog();
   }
 
   function handleAuthState(user){
@@ -140,7 +120,7 @@ function onAuthStateReady(fn){ authStateListeners.push(fn); }
     var previousEmail = signedInEmail;
     signedInSlug = mySlug;
     signedInEmail = user ? user.email : null;
-    applyAdminUI(mySlug === 'admin', !!mySlug);
+    applyAdminUI(mySlug === 'admin');
     renderAuthWidget(user, mySlug);
     authStateListeners.forEach(function(fn){ fn(user, mySlug); });
 
@@ -287,9 +267,9 @@ document.querySelectorAll('[data-ctab]').forEach(function(t){
 
 /* Municipalities */
 var districts = {
-  '1st District': ['Anao','Camiling','Mayantoc','Moncada','Paniqui','Pura','Ramos','San Clemente','San Manuel','Santa Ignacia'],
-  '2nd District': ['Tarlac City','Gerona','San Jose','Victoria'],
-  '3rd District': ['Bamban','Capas','Concepcion','La Paz']
+  '1st District': ['Tagbilaran City','Alburquerque','Antequera','Baclayon','Balilihan','Calape','Catigbian','Corella','Cortes','Dauis','Loon','Maribojoc','Panglao','Sikatuna','Tubigon'],
+  '2nd District': ['Bien Unido','Buenavista','Clarin','Dagohoy','Danao','Getafe','Inabanga','Pres. Carlos P. Garcia','Sagbayan','San Isidro','San Miguel','Talibon','Trinidad','Ubay'],
+  '3rd District': ['Alicia','Anda','Batuan','Bilar','Candijay','Carmen','Dimiao','Duero','Garcia Hernandez','Guindulman','Jagna','Lila','Loay','Loboc','Mabini','Pilar','Sevilla','Sierra Bullones','Valencia']
 };
 var html='';
 for(var d in districts){
@@ -316,6 +296,12 @@ document.getElementById('sectorGrid').innerHTML = sectors.map(function(s){
 Chart.defaults.font.family = "'Inter',sans-serif";
 Chart.defaults.color = '#4B5A53';
 
+// chartPop (population trend) and chartIRA (IRA share by district) stay
+// static: there's no backend sheet backing either one (Settings.gs only
+// returns a single flat settings row, not a historical time series or a
+// per-district breakdown), so there's nothing real to fetch. Flagged to
+// the user rather than silently left as-is — happy to wire these up once
+// there's a sheet/schema to source them from.
 new Chart(document.getElementById('chartPop'), {
   type:'line',
   data:{labels:['2016','2018','2020','2022','2024','2026'],
@@ -328,6 +314,237 @@ new Chart(document.getElementById('chartIRA'), {
   data:{labels:['1st District','2nd District','3rd District'], datasets:[{data:[38,34,28], backgroundColor:['#0E4A2B','#1C7A44','#C8971E']}]},
   options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom', labels:{boxWidth:10}}}}
 });
+
+/* =======================================================================
+   Home dashboard — live project stats + "Program performance" charts
+   (chartSectors, chartStatus) and the "Documents published this month"
+   stat. All of this is derived from data other modules already fetch —
+   no extra API calls from here:
+     - `projects` (projects.js, loadProjects())
+     - `newsData` (news.js, loadNews())
+   Each of those modules calls the matching "update" (or "showError") hook
+   below right after its own render, the same way employees.js already calls
+   updatePersonnelStat() from renderEmployees() — so these stay in sync
+   without a page refresh whenever Projects or News data changes.
+   ======================================================================= */
+var dashProjectCharts = { sectors: null, status: null };
+
+var PROJECT_STATUS_ORDER = ['ongoing', 'completed', 'planning', 'delayed'];
+var PROJECT_STATUS_LABELS = { ongoing: 'Ongoing', completed: 'Completed', planning: 'Planning', delayed: 'Delayed' };
+var PROJECT_STATUS_COLORS = { ongoing: '#1C7A44', completed: '#0E4A2B', planning: '#C8971E', delayed: '#B3352A' };
+
+// Shared "just saved" flash used by the new live stat cards below —
+// same visual treatment employees.js's updatePersonnelStat() and the
+// editable admin stat cards already use, just factored out so it isn't
+// duplicated a third time.
+function flashStatCard(el){
+  if(!el) return;
+  var card = el.closest('.stat-card');
+  if(!card) return;
+  card.classList.remove('stat-saved-flash');
+  void card.offsetWidth;
+  card.classList.add('stat-saved-flash');
+}
+
+function formatPesoFull_(n){
+  return '\u20B1' + (n || 0).toLocaleString('en-PH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
+function chartBoxFor_(canvasId){
+  var canvas = document.getElementById(canvasId);
+  return canvas ? canvas.closest('.chart-box') : null;
+}
+
+// Puts a plain <canvas> back inside a chart-box that was previously
+// swapped out for a loading/empty/error message, so a chart can be
+// (re)drawn on it. No-op if the canvas is already there.
+function ensureChartCanvas_(canvasId){
+  var box = chartBoxFor_(canvasId);
+  if(!box) return null;
+  if(!document.getElementById(canvasId)){
+    box.innerHTML = '<canvas id="'+canvasId+'"></canvas>';
+  }
+  return document.getElementById(canvasId);
+}
+
+function showChartMessage_(canvasId, message, color){
+  var box = chartBoxFor_(canvasId);
+  if(!box) return;
+  box.innerHTML = '<p style="text-align:center; color:'+(color||'var(--ink-soft)')+'; font-size:12.5px; padding:40px 12px; margin:0;">' + escapeHtml(message) + '</p>';
+}
+
+// Loading placeholder shown the instant the page loads, replaced the
+// moment loadProjects() (projects.js) resolves and calls
+// updateDashboardProjectStats() below — mirrors the "Loading recent
+// activity…" placeholder already baked into index.html for the
+// Activity Log card.
+['chartSectors', 'chartStatus'].forEach(function(id){
+  showChartMessage_(id, 'Loading chart data…');
+});
+
+// Called from projects.js if getProjects() fails outright (network
+// error or a { success:false } response), so the two chart cards don't
+// sit on "Loading chart data…" forever.
+function showDashboardProjectsError(){
+  ['chartSectors', 'chartStatus'].forEach(function(id){
+    showChartMessage_(id, "Couldn't load project data. Please refresh to try again.", 'var(--danger)');
+  });
+}
+
+function updateDashboardProjectStats(){
+  var list = (typeof projects !== 'undefined' && projects) ? projects : [];
+
+  var total = list.length;
+  var byStatus = { ongoing: 0, completed: 0, planning: 0, delayed: 0 };
+  var bySector = {}; // sector -> {completed, ongoing}
+  var totalBudget = 0;
+  var now = new Date();
+  var newThisMonth = 0;
+
+  list.forEach(function(p){
+    if(byStatus.hasOwnProperty(p.status)) byStatus[p.status]++;
+
+    var sectorKey = p.sector || 'Unspecified';
+    if(!bySector[sectorKey]) bySector[sectorKey] = { completed: 0, ongoing: 0 };
+    if(p.status === 'completed') bySector[sectorKey].completed++;
+    if(p.status === 'ongoing') bySector[sectorKey].ongoing++;
+
+    totalBudget += p.budgetValue || 0;
+
+    if(p.createdAt){
+      var created = new Date(String(p.createdAt).replace(' ', 'T'));
+      if(!isNaN(created.getTime()) && created.getFullYear() === now.getFullYear() && created.getMonth() === now.getMonth()){
+        newThisMonth++;
+      }
+    }
+  });
+
+  /* ---- Stat cards ---- */
+  var elActive = document.getElementById('statActiveProjects');
+  var elActiveTrend = document.getElementById('statActiveProjectsTrend');
+  if(elActive){
+    elActive.textContent = total;
+    if(elActiveTrend){
+      elActiveTrend.classList.remove('up','down');
+      elActiveTrend.classList.add('up');
+      elActiveTrend.textContent = newThisMonth > 0 ? ('+' + newThisMonth + ' this month') : 'No new projects';
+    }
+    flashStatCard(elActive);
+  }
+
+  var elAttention = document.getElementById('statProjectsAttention');
+  var elAttentionTrend = document.getElementById('statProjectsAttentionTrend');
+  if(elAttention){
+    elAttention.textContent = byStatus.delayed;
+    if(elAttentionTrend){
+      elAttentionTrend.classList.remove('up','down');
+      if(byStatus.delayed > 0){
+        elAttentionTrend.classList.add('down');
+        elAttentionTrend.textContent = byStatus.delayed + ' flagged';
+      } else {
+        elAttentionTrend.classList.add('up');
+        elAttentionTrend.textContent = 'All clear';
+      }
+    }
+    flashStatCard(elAttention);
+  }
+
+  var elBudget = document.getElementById('statPDIPAllocation');
+  var elBudgetTrend = document.getElementById('statPDIPAllocationTrend');
+  if(elBudget){
+    elBudget.textContent = formatPesoFull_(totalBudget);
+    if(elBudgetTrend){
+      elBudgetTrend.classList.remove('up','down');
+      elBudgetTrend.classList.add('up');
+      elBudgetTrend.textContent = total > 0 ? ('Across ' + total + (total === 1 ? ' project' : ' projects')) : 'No projects yet';
+    }
+    flashStatCard(elBudget);
+  }
+
+  /* ---- Charts ---- */
+  if(dashProjectCharts.sectors){ dashProjectCharts.sectors.destroy(); dashProjectCharts.sectors = null; }
+  if(dashProjectCharts.status){ dashProjectCharts.status.destroy(); dashProjectCharts.status = null; }
+
+  if(total === 0){
+    showChartMessage_('chartSectors', 'No project data yet — add a project to see this chart.');
+    showChartMessage_('chartStatus', 'No project data yet — add a project to see this chart.');
+    return;
+  }
+
+  var sectorLabels = Object.keys(bySector);
+  var sectorsCanvas = ensureChartCanvas_('chartSectors');
+  if(sectorsCanvas){
+    dashProjectCharts.sectors = new Chart(sectorsCanvas, {
+      type:'bar',
+      data:{
+        labels: sectorLabels,
+        datasets:[
+          {label:'Completed', data: sectorLabels.map(function(s){ return bySector[s].completed; }), backgroundColor:'#145C34', borderRadius:6},
+          {label:'Ongoing', data: sectorLabels.map(function(s){ return bySector[s].ongoing; }), backgroundColor:'#C8971E', borderRadius:6}
+        ]
+      },
+      options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom', labels:{boxWidth:10}}}, scales:{y:{beginAtZero:true, grid:{color:'#EEF3F0'}, ticks:{precision:0}}, x:{grid:{display:false}}}}
+    });
+  }
+
+  var statusCanvas = ensureChartCanvas_('chartStatus');
+  if(statusCanvas){
+    dashProjectCharts.status = new Chart(statusCanvas, {
+      type:'doughnut',
+      data:{
+        labels: PROJECT_STATUS_ORDER.map(function(s){ return PROJECT_STATUS_LABELS[s]; }),
+        datasets:[{data: PROJECT_STATUS_ORDER.map(function(s){ return byStatus[s]; }), backgroundColor: PROJECT_STATUS_ORDER.map(function(s){ return PROJECT_STATUS_COLORS[s]; })}]
+      },
+      options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom', labels:{boxWidth:10}}}, cutout:'62%'}
+    });
+  }
+}
+
+// "Documents published this month" — sourced from newsData (news.js),
+// the closest existing data model to "documents" the site actually
+// publishes (there's no separate Documents sheet). Called from
+// news.js's renderNews() every time news data loads or changes.
+function newsMonthKey_(d){
+  return d.getFullYear() + '-' + pad2(d.getMonth()+1);
+}
+
+function updateDashboardNewsStat(){
+  var valueEl = document.getElementById('statDocsThisMonth');
+  var trendEl = document.getElementById('statDocsThisMonthTrend');
+  if(!valueEl) return;
+
+  var now = new Date();
+  var thisKey = newsMonthKey_(now);
+  var prevKey = newsMonthKey_(new Date(now.getFullYear(), now.getMonth()-1, 1));
+
+  var thisMonthCount = 0, prevMonthCount = 0;
+  (typeof newsData !== 'undefined' ? newsData : []).forEach(function(n){
+    var d = new Date(n.date);
+    if(isNaN(d.getTime())) return;
+    var key = newsMonthKey_(d);
+    if(key === thisKey) thisMonthCount++;
+    else if(key === prevKey) prevMonthCount++;
+  });
+
+  valueEl.textContent = thisMonthCount;
+
+  if(trendEl){
+    var delta = thisMonthCount - prevMonthCount;
+    trendEl.classList.remove('up','down');
+    if(delta > 0){
+      trendEl.classList.add('up');
+      trendEl.textContent = '+' + delta;
+    } else if(delta < 0){
+      trendEl.classList.add('down');
+      trendEl.textContent = String(delta);
+    } else {
+      trendEl.classList.add('up');
+      trendEl.textContent = 'No change';
+    }
+  }
+
+  flashStatCard(valueEl);
+}
 
 /* Municipality search */
 (function(){
@@ -381,9 +598,12 @@ if(topbarSearchInput){
     var q = normalize(topbarSearchInput.value);
     if(!q) return;
 
+    var hitInProjects = projects.some(p => normalize(p.name).indexOf(q) !== -1 || normalize(p.sector).indexOf(q) !== -1 || normalize(p.muni).indexOf(q) !== -1);
     var hitInNews = newsData.some(n => normalize(n.title).indexOf(q) !== -1 || normalize(n.body).indexOf(q) !== -1);
 
-    if(hitInNews){
+    if(hitInProjects){
+      go('projects', document.querySelector('[data-target="projects"]'));
+    } else if(hitInNews){
       go('news', document.querySelector('[data-target="news"]'));
     } else {
       alert('No results found for "' + topbarSearchInput.value + '".');
